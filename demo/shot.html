@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<!-- Lays the popup out at 1280 x 800 for store screenshots: /shot.html?popup, ?start, or ?crop -->
+<meta charset="utf-8" />
+<style>
+  body { margin: 0; height: 800px; display: grid; grid-template-columns: 1fr 500px; align-items: center; gap: 40px; padding: 0 80px; box-sizing: border-box; background: #e8eefc; font-family: system-ui, sans-serif; color: #111827; }
+  h1 { font-size: 46px; line-height: 1.15; margin: 0 0 18px; } p { font-size: 22px; line-height: 1.45; margin: 0; color: #374151; }
+  iframe { width: 380px; border: 0; background: #fff; border-radius: 10px; box-shadow: 0 12px 40px #1e3a8a40; zoom: 1.3; }
+</style>
+<div><h1></h1><p></p></div>
+<iframe></iframe>
+<script>
+  const popup = location.search !== "?start";
+  // ?crop shows only the popup, for the README and website.
+  if (location.search === "?crop") document.body.style.cssText = "display: block; padding: 0; background: none", document.querySelector("div").remove();
+  if (document.querySelector("h1")) document.querySelector("h1").textContent = popup ? "See every change before it happens" : "You control what apps can change";
+  if (document.querySelector("p")) document.querySelector("p").textContent = popup ? "Compare balances, then apply them. A backup is saved first." : "AI apps can only read your plan until you turn on Allow edits.";
+  const f = document.querySelector("iframe");
+  f.src = "/popup.html";
+  f.onload = async () => {
+    const d = f.contentDocument;
+    await new Promise((r) => setTimeout(r, 300));
+    d.head.append(Object.assign(d.createElement("style"), { textContent: "html { overflow: hidden; }" }));
+    if (popup) {
+      const ask = (op, params) => f.contentWindow.chrome.runtime.sendMessage({ type: "ask-server", op, params }).then((x) => x.result);
+      const { budgetId, suggestions } = await ask("ynab.load", {});
+      await ask("ynab.save", { budgetId, entries: suggestions });
+      d.getElementById("allowEdits").click();
+      d.getElementById("preview").click();
+      await new Promise((r) => setTimeout(r, 700));
+    }
+    f.style.height = d.documentElement.scrollHeight + "px";
+  };
+</script>

@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Setup | Companion for ProjectionLab</title>
+  <meta name="description" content="Install the extension and the companion program.">
+  <link rel="icon" href="icon.svg">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <nav><strong>Companion for ProjectionLab</strong> <a href="./">About</a> <a href="setup">Setup</a> <a href="privacy">Privacy</a> <a href="https://github.com/mikesnowbie/projectionlab-companion">Source</a></nav>
+<h1>Setup</h1>
+  <h2>1. Install the extension</h2>
+  <p>Add Companion for ProjectionLab from Edge Add-ons. The listing is waiting for Microsoft's review. Until it is live, use the zip file from the <a href="https://github.com/mikesnowbie/projectionlab-companion/releases">latest release</a>: unzip it, open your browser's extensions page, turn on Developer mode, and choose Load unpacked. That also works in Chrome.</p>
+  <h2>2. Install the companion program</h2>
+  <p>It needs <a href="https://nodejs.org">Node.js</a> 20 or newer. In a terminal, run:</p>
+  <pre><code>npm install -g projectionlab-companion</code></pre>
+  <pre><code>projectionlab-companion setup</code></pre>
+  <p>Setup asks for your ProjectionLab key (in ProjectionLab: Account Settings, then Plugins) and, if you want balance syncing, a YNAB token (in YNAB: Account Settings, then Developer Settings). It keeps them in your system's credential store.</p>
+  <h2>3. Pair them</h2>
+  <p>Setup shows a pairing code. Click the extension's icon, open Connection, paste the code, and save. Setup notices and checks everything.</p>
+  <h2>4. Connect your AI apps</h2>
+  <p>Setup ends by printing the settings for each AI app. To see them again:</p>
+  <pre><code>projectionlab-companion apps</code></pre>
+  <p>Any app that can start a local MCP server should work. Apps that run only on the web can't reach a program on your computer.</p>
+  <h2>If something isn't working</h2>
+  <pre><code>projectionlab-companion status</code></pre>
+  <p>It checks each part in turn and says what to fix. Keep ProjectionLab open and signed in, in a browser tab.</p>
+  <h2>Removing it</h2>
+  <pre><code>projectionlab-companion uninstall</code></pre>
+  <p>Then remove the extension from your browser and the settings from your AI apps, and run <code>npm uninstall -g projectionlab-companion</code>.</p>
+  <footer>Independent project. Not affiliated with or endorsed by ProjectionLab. We are not affiliated, associated, or in any way officially connected with YNAB or any of its subsidiaries or affiliates. The official YNAB website is <a href="https://www.ynab.com">ynab.com</a>.</footer>
+</body>
+</html>

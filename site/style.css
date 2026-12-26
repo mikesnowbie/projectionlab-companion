@@ -1,0 +1,12 @@
+:root { color-scheme: light dark; --bg: #fff; --text: #111827; --muted: #5b6472; --line: #d9dde3; --panel: #f3f4f6; --accent: #1d4ed8; }
+@media (prefers-color-scheme: dark) { :root { --bg: #15181d; --text: #e8eaed; --muted: #a3abb8; --line: #363c46; --panel: #20242b; --accent: #7aa2ff; } }
+body { margin: 0 auto; max-width: 42rem; padding: 2rem 1.25rem 4rem; font: 1rem/1.6 system-ui, sans-serif; color: var(--text); background: var(--bg); }
+nav { display: flex; flex-wrap: wrap; gap: .4rem 1.25rem; padding-bottom: 1rem; border-bottom: 1px solid var(--line); }
+nav strong { margin-right: auto; }
+a { color: var(--accent); }
+h1 { font-size: 1.8rem; line-height: 1.25; margin: 2rem 0 .5rem; }
+h2 { font-size: 1.2rem; margin: 2.2rem 0 .4rem; }
+pre { overflow-x: auto; padding: .8rem 1rem; border-radius: .5rem; background: var(--panel); }
+code { font-size: .92em; }
+img { max-width: 100%; border: 1px solid var(--line); border-radius: .5rem; }
+footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--line); color: var(--muted); font-size: .9rem; }

@@ -1,0 +1,35 @@
+:root {
+  color-scheme: light dark;
+  --bg: #ffffff; --text: #111827; --muted: #5b6472; --line: #d9dde3; --panel: #f3f4f6;
+  --accent: #1d4ed8; --on-accent: #ffffff; --good: #15803d; --bad: #b91c1c; --warn-bg: #fef3c7; --warn-text: #78350f;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #15181d; --text: #e8eaed; --muted: #a3abb8; --line: #363c46; --panel: #20242b;
+    --accent: #7aa2ff; --on-accent: #0d1220; --good: #4ade80; --bad: #fca5a5; --warn-bg: #3b2f12; --warn-text: #fcd98a;
+  }
+}
+* { box-sizing: border-box; }
+body { font-family: system-ui, sans-serif; font-size: 13px; line-height: 1.45; margin: 0; color: var(--text); background: var(--bg); }
+[hidden] { display: none !important; }
+input[type="password"], input[type="number"], select {
+  width: 100%; padding: 6px 8px; font: inherit; color: inherit; background: var(--bg); border: 1px solid var(--line); border-radius: 6px;
+}
+button { font: inherit; font-weight: 600; padding: 7px 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--text); cursor: pointer; }
+button:hover:not(:disabled) { background: var(--panel); }
+button.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+button.primary:hover:not(:disabled) { background: var(--accent); filter: brightness(1.1); }
+button.link { border: 0; padding: 2px 0; background: none; color: var(--accent); }
+button.link:hover:not(:disabled) { background: none; text-decoration: underline; }
+button:disabled { opacity: .55; cursor: default; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+table { width: 100%; border-collapse: collapse; }
+th { text-align: left; color: var(--muted); font-weight: 600; font-size: 12px; }
+th, td { padding: 6px 4px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.muted { color: var(--muted); }
+.hint { color: var(--muted); font-size: 12px; margin: 4px 0 0; }
+.message { margin: 10px 0 0; padding: 8px 10px; border-radius: 6px; background: var(--panel); overflow-wrap: anywhere; }
+.message.warn { background: var(--warn-bg); color: var(--warn-text); }
+.message.error { color: var(--bad); }
+.message.good { color: var(--good); }

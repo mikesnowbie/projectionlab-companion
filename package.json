@@ -1,0 +1,55 @@
+{
+  "name": "projectionlab-companion",
+  "version": "1.0.0",
+  "description": "Connect any AI app to ProjectionLab: a local MCP server that reads and safely edits your plan through a browser extension, with optional YNAB balance sync",
+  "type": "module",
+  "bin": {
+    "projectionlab-companion": "dist/main.js"
+  },
+  "files": [
+    "dist/**/*.js",
+    "dist/**/*.d.ts",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "node node_modules/typescript/bin/tsc",
+    "start": "node dist/index.js",
+    "start:op": "op run --env-file=.env -- node dist/index.js",
+    "dev": "tsx src/index.ts",
+    "demo": "node node_modules/typescript/bin/tsc && node demo/serve.mjs",
+    "test": "node node_modules/typescript/bin/tsc && node --test",
+    "prepack": "npm run build",
+    "package": "node scripts/package.mjs"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.12.0",
+    "dotenv": "^16.4.7",
+    "winston": "^3.17.0",
+    "winston-daily-rotate-file": "^5.0.0",
+    "ws": "^8.18.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.3",
+    "@types/ws": "^8.5.14",
+    "tsx": "^4.19.3",
+    "typescript": "^5.8.3"
+  },
+  "private": true,
+  "license": "GPL-3.0-only",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mikesnowbie/projectionlab-companion.git"
+  },
+  "homepage": "https://mikesnowbie.github.io/projectionlab-companion/",
+  "keywords": [
+    "mcp",
+    "mcp-server",
+    "projectionlab",
+    "ynab",
+    "personal-finance"
+  ]
+}

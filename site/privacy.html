@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Privacy policy | Companion for ProjectionLab</title>
+  <meta name="description" content="What Companion for ProjectionLab stores, and where your data goes.">
+  <link rel="icon" href="icon.svg">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <nav><strong>Companion for ProjectionLab</strong> <a href="./">About</a> <a href="setup">Setup</a> <a href="privacy">Privacy</a> <a href="https://github.com/mikesnowbie/projectionlab-companion">Source</a></nav>
+<h1>Privacy policy</h1>
+  <p>Effective December 26, 2026. This covers the Companion for ProjectionLab browser extension and the projectionlab-companion program.</p>
+  <p><strong>In short:</strong> everything runs on your computer. The developer has no server, receives none of your data, and uses no analytics, ads, or tracking.</p>
+  <h2>The extension</h2>
+  <ul>
+    <li><strong>Reads and changes ProjectionLab data</strong> in your open ProjectionLab tab, only when the companion program on your computer asks. Changes are refused unless you turn on "Allow edits".</li>
+    <li><strong>Sends that data only to the companion program,</strong> over a connection that stays inside your computer.</li>
+    <li><strong>Stores</strong> your pairing code, port number, and "Allow edits" setting in your browser. It also keeps the connection status and the time and result of the last sync until the browser closes.</li>
+    <li><strong>Doesn't store</strong> your ProjectionLab key, your YNAB token, or your balances, and can't see any other website.</li>
+  </ul>
+  <h2>The companion program</h2>
+  <ul>
+    <li><strong>Your keys</strong> are kept in your system's credential store, or wherever you choose to provide them. The ProjectionLab key is used only inside your ProjectionLab tab. The YNAB token is sent only to YNAB.</li>
+    <li><strong>YNAB</strong> is used only if you add a token. The program reads the names of your budgets and the names, types, and balances of your accounts. It never changes anything in YNAB. It does not pass YNAB data to anyone except as described under "AI apps" below.</li>
+    <li><strong>Backups.</strong> Before each change it saves a copy of your ProjectionLab data on your computer, so you can undo. It keeps the last 50.</li>
+    <li><strong>Your YNAB mapping</strong> is saved on your computer.</li>
+    <li><strong>Logs</strong> are kept on your computer for 7 days. They record which actions ran and can include account and plan names. They leave out balances and keys.</li>
+  </ul>
+  <h2>AI apps</h2>
+  <p>If you connect an AI app, it can read your ProjectionLab data, and your YNAB account names and balances if you added a token. Most AI apps send what they read to their provider, which handles it under its own privacy policy. You choose which apps to connect. Syncing from the extension's popup involves no AI app.</p>
+  <h2>Sharing</h2>
+  <p>The developer does not collect, sell, share, or transfer your data, and never uses it for advertising, credit decisions, or training.</p>
+  <h2>Deleting your data</h2>
+  <p>Run <code>projectionlab-companion uninstall</code> to delete the saved keys, mapping, backups, and logs. It asks before each step. Removing the extension deletes what it stored in your browser.</p>
+  <h2>Other services</h2>
+  <p>ProjectionLab, YNAB, Microsoft Edge Add-ons, npm, and GitHub have their own privacy policies for your use of them.</p>
+  <h2>Changes and questions</h2>
+  <p>Changes to this policy appear here with a new date, and its history is in the <a href="https://github.com/mikesnowbie/projectionlab-companion/commits/main/site/privacy.html">source repository</a>. Ask questions on <a href="https://github.com/mikesnowbie/projectionlab-companion/issues">GitHub</a>. Issues are public, so leave out personal details.</p>
+  <footer>Independent project. Not affiliated with or endorsed by ProjectionLab. We are not affiliated, associated, or in any way officially connected with YNAB or any of its subsidiaries or affiliates. The official YNAB website is <a href="https://www.ynab.com">ynab.com</a>.</footer>
+</body>
+</html>

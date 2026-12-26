@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Companion for ProjectionLab</title>
+  <link rel="stylesheet" href="ui.css" />
+  <style>
+    body { width: 380px; padding: 14px; }
+    h1 { font-size: 15px; margin: 0; }
+    h2 { font-size: 13px; margin: 0 0 6px; }
+    section, details { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); }
+    summary { font-weight: 600; cursor: pointer; }
+    details label { display: block; font-weight: 600; margin: 10px 0 4px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .switch { display: flex; align-items: center; gap: 8px; font-weight: 600; }
+    #sampleBanner { margin: 0 0 12px; }
+    ol { margin: 0 0 10px; padding-left: 20px; }
+    a { color: var(--accent); }
+    #result { margin-top: 10px; }
+    #result .scroll { max-height: 230px; overflow-y: auto; }
+    td:first-child { overflow-wrap: anywhere; }
+    #apply { margin-top: 10px; width: 100%; }
+  </style>
+</head>
+<body>
+  <h1>Companion for ProjectionLab</h1>
+  <p id="status" class="hint" role="status">Status unknown.</p>
+
+  <section id="start" hidden>
+    <h2>Get started</h2>
+    <ol>
+      <li>Install the companion program on this computer. <a href="https://mikesnowbie.github.io/projectionlab-companion/setup" target="_blank" rel="noopener">Setup steps</a></li>
+      <li>Paste the pairing code it shows you under Connection.</li>
+    </ol>
+    <button id="sample" type="button">Try it with sample data</button>
+  </section>
+
+  <section>
+    <label class="switch"><input id="allowEdits" type="checkbox" /> Allow edits</label>
+    <p class="hint">Off: AI apps can only read your plan. On: they can also make changes you approve, and you can apply a sync below.</p>
+  </section>
+
+  <section>
+    <h2>YNAB balances <span class="muted">(optional)</span></h2>
+    <div class="actions">
+      <button id="preview" type="button">Sync from YNAB</button>
+      <button id="mapping" type="button">Map accounts</button>
+    </div>
+    <p id="lastSync" class="hint"></p>
+    <div id="result" role="status"></div>
+    <button id="apply" type="button" class="primary" hidden></button>
+    <p id="applyHint" class="hint" hidden>Turn on "Allow edits" above to apply this.</p>
+  </section>
+
+  <details id="connection">
+    <summary>Connection</summary>
+    <label for="pairingToken">Pairing code</label>
+    <input id="pairingToken" type="password" autocomplete="off" placeholder="From projectionlab-companion setup" />
+    <p class="hint">Not your ProjectionLab API key. The extension never stores that.</p>
+    <label for="port">Port</label>
+    <input id="port" type="number" min="1024" max="65535" />
+    <p><button id="save" type="button">Save connection</button> <span id="saved" class="hint" role="status"></span></p>
+  </details>
+
+  <script type="module" src="popup.js"></script>
+</body>
+</html>
