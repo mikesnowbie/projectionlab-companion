@@ -62,6 +62,7 @@ The popup shows balances on screen, as ProjectionLab itself does.
 
 - The ProjectionLab key and YNAB token are read from the environment (`op run`), the system credential store, or a `.env` file, in that order (`src/secrets.ts`). Setup passes them to the credential store over standard input, so they never appear in shell history or process arguments. An unresolved `op://` reference is refused rather than used as a key.
 - AI app settings never hold a key: setup prints only a command and paths.
+- Files are owner-only (`0600`) on macOS and Linux. Windows has no such modes, so there they rely on the user profile folder's own permissions.
 - The YNAB client makes GET requests only, and its errors never include the token.
 - Snapshots redact any field named like a key or token. Tool output drops free-text `notes` fields on accounts.
 

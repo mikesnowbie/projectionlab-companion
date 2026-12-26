@@ -2,13 +2,13 @@
 // but belongs to this test's own config folder, and is deleted at the end.
 import { test, after } from "node:test";
 import assert from "node:assert/strict";
-import { execFile } from "node:child_process";
-import { mkdirSync, symlinkSync, writeFileSync } from "node:fs";
+import { execFile, spawn } from "node:child_process";
+import { existsSync, mkdirSync, readFileSync, symlinkSync, writeFileSync } from "node:fs";
 import { delimiter, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 import { FakeBridge, demoExport } from "../demo/fakes.mjs";
-import { API_KEY, PAIRING, fakeBrowser, freePort, makeHome } from "./helpers.mjs";
+import { API_KEY, PAIRING, fakeBrowser, freePort, makeHome, until } from "./helpers.mjs";
 
 const { home, port, env } = await makeHome();
 process.env.PROJECTIONLAB_COMPANION_HOME = home;
@@ -18,7 +18,7 @@ delete process.env.YNAB_ACCESS_TOKEN;
 const { runSetup, forgetKey } = await import("../dist/setup.js");
 const { resolveSecret } = await import("../dist/secrets.js");
 const { writeKeychain } = await import("../dist/keychain.js");
-const { launchAgent, systemdUnit, windowsRunValue, stableNode } = await import("../dist/login-item.js");
+const { installLoginItem, launchAgent, loginItemInstalled, removeLoginItem, systemdUnit, windowsRunValue, stableNode } = await import("../dist/login-item.js");
 const { ServiceClient } = await import("../dist/service-client.js");
 const { bridgePort } = await import("../dist/settings.js");
 const main = (args, extra = {}) =>
@@ -56,7 +56,13 @@ test("first run without the extension: stores the key, shows the code, says what
     [/Start it when you log in/, "n"],
   ]);
   assert.equal(await runSetup(p, {}, deps), false);
-  assert.equal(resolveSecret("projectionlab", { env: {} }).value, API_KEY);
+  const saved = resolveSecret("projectionlab", { env: {} });
+  assert.equal(saved.value, API_KEY);
+  if (process.platform !== "linux") assert.equal(saved.source, "keychain");
+  if (process.platform === "win32") {
+    const sealed = readFileSync(join(home, "keys", "projectionlab-api-key.dpapi"), "utf8");
+    assert.ok(!Buffer.from(sealed, "base64").includes(API_KEY), "the key must be encrypted on disk");
+  }
   assert.match(p.text(), /1Password reference/);
   assert.match(p.text(), /doesn't look like a key/);
   assert.ok(p.text().includes(PAIRING));
@@ -126,4 +132,28 @@ test("settings use a Node path that survives upgrades", { skip: process.platform
   symlinkSync(process.execPath, join(bin, "node"));
   assert.equal(stableNode(["relative", "/nowhere", bin].join(delimiter)), join(bin, "node"));
   assert.equal(stableNode("/nowhere"), process.execPath);
+});
+
+test("Windows: the login command runs, even with spaces and quotes in the path", { skip: process.platform !== "win32" }, async () => {
+  const dir = join(home, "it's a folder");
+  mkdirSync(dir);
+  const script = join(dir, "mark.cjs");
+  writeFileSync(script, 'require("fs").writeFileSync(__dirname + "/ran", "yes")');
+  // The way Windows starts a Run entry: the text as it is, with no shell.
+  const [exe, rest] = windowsRunValue([process.execPath, script]).split(/ (.*)/s);
+  spawn(exe, [rest], { windowsVerbatimArguments: true, stdio: "ignore" });
+  await until(() => existsSync(join(dir, "ran")), 20_000, "the login command");
+});
+
+test("Windows: the login entry is stored unchanged, and removed", { skip: process.platform !== "win32" }, async () => {
+  assert.equal(loginItemInstalled(), false);
+  try {
+    assert.equal(installLoginItem(), true);
+    const { stdout } = await promisify(execFile)("reg", ["query", "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run"]);
+    const main = fileURLToPath(new URL("../dist/service-main.js", import.meta.url));
+    assert.ok(stdout.includes(windowsRunValue([stableNode(), main])), stdout);
+  } finally {
+    removeLoginItem();
+  }
+  assert.equal(loginItemInstalled(), false);
 });

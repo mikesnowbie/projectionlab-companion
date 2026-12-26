@@ -170,7 +170,7 @@ test("snapshots are owner-only and never contain the API key", async () => {
   const { call } = setup({ requireConfirm: false });
   const r = await call("update_account_balance", { account_name: "Example Brokerage", new_balance: 11000 });
   const file = join(snapshotDir(), r.body.snapshot);
-  assert.equal(statSync(file).mode & 0o777, 0o600);
+  if (process.platform !== "win32") assert.equal(statSync(file).mode & 0o777, 0o600);
   const text = readFileSync(file, "utf8");
   assert.equal(text.includes(API_KEY), false);
   assert.match(text, /\[REDACTED\]/);
@@ -241,7 +241,7 @@ test("YNAB: mapping is validated, saved owner-only, and keyed by id", async () =
   assert.equal(bad.body.problems.length, 2);
   const ok = await mapAll(call);
   assert.equal(ok.body.saved, true);
-  assert.equal(statSync(ok.body.file).mode & 0o777, 0o600);
+  if (process.platform !== "win32") assert.equal(statSync(ok.body.file).mode & 0o777, 0o600);
 });
 
 test("YNAB: sync previews summed balances and flips liability signs", async () => {
