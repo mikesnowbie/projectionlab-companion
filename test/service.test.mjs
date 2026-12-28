@@ -158,14 +158,24 @@ test("a lock held too long is released", async () => {
 
 // ── failure and recovery ─────────────────────────────────────────────────────
 
+/** A process that says so once it is the service, so killing it is the crash under test. */
+async function startCrashable() {
+  const code = `import { Service } from ${JSON.stringify(new URL("../dist/service.js", import.meta.url).href)}; await new Service().start(); process.send("up");`;
+  for (let i = 0; i < 20; i++) {
+    const proc = spawn(process.execPath, ["--input-type=module", "-e", code], { env, stdio: ["ignore", "ignore", "ignore", "ipc"] });
+    const up = await new Promise((r) => {
+      proc.once("message", () => r(true));
+      proc.once("exit", () => r(false)); // an earlier service was still leaving
+    });
+    if (up) return proc;
+    await sleep(200);
+  }
+  throw new Error("the service did not start");
+}
+
 test("a crash mid-write is reported honestly, and the next call recovers", async () => {
   await stopService();
-  const proc = spawn(process.execPath, [dist("service-main.js")], { env, stdio: "ignore" });
-  // Make sure this process is the service, so killing it is the crash under test.
-  await until(async () => {
-    const probe = client({ start: false });
-    return probe.link().then(() => true, () => false).finally(() => probe.close());
-  });
+  const proc = await startCrashable();
   const c = client({ start: () => spawn(process.execPath, [dist("service-main.js")], { env, stdio: "ignore", detached: true }).unref() });
   await until(() => c.isConnected());
   const normal = page.execute.bind(page);
