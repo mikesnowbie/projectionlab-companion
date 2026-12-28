@@ -80,6 +80,12 @@ test("server and extension versions are in sync", () => {
   assert.equal(manifest.version, pkg.version);
 });
 
+test("the extension's name and description fit the limits Edge Add-ons enforces on upload", () => {
+  const manifest = JSON.parse(readFileSync(new URL("../extension/manifest.json", import.meta.url)));
+  assert.ok(manifest.name.length <= 45, `name is ${manifest.name.length} characters, limit 45`);
+  assert.ok(manifest.description.length <= 132, `description is ${manifest.description.length} characters, limit 132`);
+});
+
 test("origin check: extensions only, never web pages", () => {
   assert.equal(isAllowedOrigin("chrome-extension://abcdefghijklmnop"), true);
   assert.equal(isAllowedOrigin("https://app.projectionlab.com"), false);

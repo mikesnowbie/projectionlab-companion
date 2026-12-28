@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "Companion for ProjectionLab",
-  "version": "1.0.0",
-  "description": "Connects your ProjectionLab tab to a companion program on this computer, so your AI apps can read your plan and you can sync YNAB balances.",
+  "version": "1.0.1",
+  "description": "Connects your ProjectionLab tab to a program on this computer, so your AI apps can read your plan and you can sync YNAB balances.",
   "icons": {
     "16": "icons/16.png",
     "32": "icons/32.png",

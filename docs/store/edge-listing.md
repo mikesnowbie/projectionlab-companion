@@ -39,6 +39,8 @@ Text and answers for Partner Center. Images are in `assets/`.
 
 ## Privacy page
 
+Each text box allows 1,000 characters.
+
 **Single purpose:** Connect the user's ProjectionLab tab to the companion program on the same computer, so the user's own apps can read and, with permission, update their plan.
 
 | Permission | Why |
@@ -50,7 +52,7 @@ Text and answers for Partner Center. Images are in `assets/`.
 
 **Remote code:** No. All code is in the package. The companion program can send only the names of a fixed list of allowed calls, with data.
 
-**Data:** The extension handles financial information (the user's ProjectionLab data) and authentication information (the pairing code, and the user's ProjectionLab key passing through to ProjectionLab's own page). It goes only between the ProjectionLab tab and the program on the same computer. It isn't sold, isn't used for anything unrelated, and isn't used for credit decisions.
+**Data:** Tick personally identifiable, financial, and authentication information. The extension handles personal and financial information (the user's ProjectionLab data, which includes household names and birth dates) and authentication information (the pairing code, and the user's ProjectionLab key passing through to ProjectionLab's own page). It goes only between the ProjectionLab tab and the program on the same computer. It isn't sold, isn't used for anything unrelated, and isn't used for credit decisions.
 
 ## Notes for certification
 
