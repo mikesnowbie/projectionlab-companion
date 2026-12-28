@@ -15,7 +15,7 @@ process.env.PROJECTIONLAB_COMPANION_HOME = home;
 process.env.PROJECTIONLAB_COMPANION_QUIET = "1";
 delete process.env.PROJECTIONLAB_API_KEY;
 delete process.env.YNAB_ACCESS_TOKEN;
-const { runSetup, forgetKey } = await import("../dist/setup.js");
+const { askForKey, runSetup, forgetKey } = await import("../dist/setup.js");
 const { resolveSecret } = await import("../dist/secrets.js");
 const { writeKeychain } = await import("../dist/keychain.js");
 const { installLoginItem, launchAgent, loginItemInstalled, removeLoginItem, systemdUnit, windowsRunValue, stableNode } = await import("../dist/login-item.js");
@@ -83,6 +83,16 @@ test("second run with the extension paired: everything is OK, on a new port", as
   assert.notEqual(next, port);
   assert.match(p.text(), /accepts the key/);
   assert.match(p.text(), /\[mcp_servers\.projectionlab\]/);
+});
+
+test("a key pasted more than once is saved once", async () => {
+  for (const times of [2, 3]) {
+    const p = scripted([[/Paste your ProjectionLab/, API_KEY.repeat(times)], [/no credential store/, "y"]]);
+    await askForKey(p, "projectionlab");
+    assert.equal(resolveSecret("projectionlab", { env: {} }).value, API_KEY);
+    assert.match(p.text(), /pasted more than once/);
+    assert.ok(!p.text().includes(API_KEY));
+  }
 });
 
 test("status exits 0 when all is well, and 1 with the reason when the key is wrong", async () => {

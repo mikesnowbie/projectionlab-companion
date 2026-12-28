@@ -9,6 +9,7 @@ export interface Check {
   text: string;
 }
 
+const MARK = { ok: "OK     ", problem: "PROBLEM", note: "NOTE   " };
 const SOURCE = { environment: "from this terminal's environment", keychain: "in the system credential store", "env-file": "in a .env file" };
 
 function find(name: SecretName, env?: NodeJS.ProcessEnv): ResolvedSecret | undefined {
@@ -19,10 +20,13 @@ function find(name: SecretName, env?: NodeJS.ProcessEnv): ResolvedSecret | undef
   }
 }
 
-/** Walk the chain from here to ProjectionLab and stop at the first broken link. Never prints a key. */
-export async function checkStatus(client: ServiceClient, wait = true): Promise<Check[]> {
+/** Walk the chain from here to ProjectionLab and stop at the first broken link. Reports each result as it comes. Never prints a key. */
+export async function checkStatus(client: ServiceClient, wait = true, report: (line: string) => void = () => {}): Promise<Check[]> {
   const out: Check[] = [];
-  const add = (state: Check["state"], text: string) => out.push({ state, text });
+  const add = (state: Check["state"], text: string) => {
+    out.push({ state, text });
+    report(`${MARK[state]}  ${text}`);
+  };
 
   if (wait) await client.settle();
   else await client.link().catch(() => {});
@@ -70,9 +74,4 @@ export async function checkStatus(client: ServiceClient, wait = true): Promise<C
     }
   }
   return out;
-}
-
-export function printChecks(checks: Check[]): string {
-  const mark = { ok: "OK     ", problem: "PROBLEM", note: "NOTE   " };
-  return checks.map((c) => `${mark[c.state]}  ${c.text}`).join("\n");
 }

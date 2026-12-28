@@ -69,6 +69,9 @@ function secretName(value: string | undefined): SecretName {
 
 async function main() {
   if (Number(process.versions.node.split(".")[0]) < 20) fail(`This needs Node.js 20 or newer. You have ${process.versions.node}.`);
+  if (command === "mcp" && process.stdin.isTTY) {
+    console.error("AI apps start this themselves, so there is nothing to do here. Press Ctrl+C to leave.\nTo connect an AI app, run: projectionlab-companion apps\n");
+  }
   if (command === "mcp") return void (await import("./index.js"));
   if (command === "call") {
     const { callTool } = await import("./cli.js");
@@ -88,10 +91,9 @@ async function main() {
       process.exit((await runSetup(terminalPrompt(), { port })) ? 0 : 1);
     }
     case "status": {
-      const { checkStatus, printChecks } = await import("./status.js");
+      const { checkStatus } = await import("./status.js");
       console.error("Checking. This can take half a minute if the service was not running.\n");
-      const checks = await withClient((c) => checkStatus(c));
-      console.log(printChecks(checks));
+      const checks = await withClient((c) => checkStatus(c, true, (line) => console.log(line)));
       process.exit(checks.some((c) => c.state === "problem") ? 1 : 0);
     }
     case "apps":

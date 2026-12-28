@@ -33,6 +33,7 @@ function storageArea(name) {
     },
   };
 }
+const tab = { asleep: false, waiting: [], calls: 0, onActivate() {} };
 const event = () => ({ addListener() {} });
 
 /** Send a message the way an extension page does. Resolves undefined if the worker ignores the sender. */
@@ -52,8 +53,14 @@ before(async () => {
     storage: { local: storageArea("local"), session: storageArea("session"), onChanged: { addListener: (l) => changeListeners.push(l) } },
     action: { setBadgeText: async () => {}, setBadgeBackgroundColor: async () => {} },
     alarms: { create() {}, onAlarm: event() },
-    tabs: { query: async () => [{ id: 1, active: true }], onUpdated: event() },
-    scripting: { executeScript: async ({ args: [method, args] }) => [{ result: await page.execute(method, args).then((value) => ({ value }), (e) => ({ error: e.message })) }] },
+    tabs: { query: async () => [{ id: 1, active: true }], update: async () => tab.onActivate(), onUpdated: event() },
+    scripting: { executeScript: async ({ args: callArgs }) => {
+      if (tab.asleep) return new Promise((r) => tab.waiting.push(r));
+      if (!callArgs) return [{ result: true }];
+      const [method, args] = callArgs;
+      tab.calls++;
+      return [{ result: await page.execute(method, args).then((value) => ({ value }), (e) => ({ error: e.message })) }];
+    } },
     runtime: {
       id: "demo-extension",
       getURL: (p) => PAGE + p,
@@ -166,6 +173,23 @@ test("only the extension's own pages are heard, and only for listed requests", a
   assert.match((await ask("export.everything")).error, /Unknown request/);
 });
 
+test("a sleeping ProjectionLab tab is woken before the call is sent", async () => {
+  Object.assign(tab, { asleep: true, calls: 0, onActivate: () => (tab.asleep = false) });
+  await bridge.execute("validateApiKey", [{ key: API_KEY }]);
+  assert.equal(tab.calls, 1);
+});
+
+test("a tab that won't wake gives a clear error, and the call is never sent to it", { timeout: 25_000 }, async () => {
+  Object.assign(tab, { asleep: true, calls: 0, onActivate() {} });
+  try {
+    await assert.rejects(bridge.execute("validateApiKey", [{ key: API_KEY }]), /tab isn't responding/);
+    assert.equal(tab.calls, 0);
+  } finally {
+    tab.asleep = false;
+  }
+});
+
+// Last, because it drops the connection.
 test("if the server goes away during an apply, the user is told some changes may have landed", async () => {
   bridge.setRequestHandler(() => new Promise(() => {}));
   const waiting = ask("ynab.apply", { confirmId: "x" });

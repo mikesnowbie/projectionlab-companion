@@ -9,7 +9,7 @@ import { yes, type Prompt } from "./prompt.js";
 import { resolveSecret, SECRETS, type SecretName } from "./secrets.js";
 import { ServiceClient } from "./service-client.js";
 import { bridgePort, DEFAULT_PORT, saveBridgePort } from "./settings.js";
-import { checkStatus, printChecks } from "./status.js";
+import { checkStatus } from "./status.js";
 
 export interface SetupDeps {
   installLoginItem?: () => boolean;
@@ -67,13 +67,16 @@ export function forgetKey(name: SecretName): void {
 
 export async function askForKey(prompt: Prompt, name: SecretName, optional = false): Promise<void> {
   for (;;) {
-    const value = await prompt.askHidden(`Paste your ${SECRETS[name].label}${optional ? ", or press Enter to skip" : ""} (it won't be shown):`);
+    const typed = await prompt.askHidden(`Paste your ${SECRETS[name].label}${optional ? ", or press Enter to skip" : ""} (nothing will appear; paste once and press Enter):`);
+    // With nothing on screen, it's natural to paste again.
+    const value = typed.replace(/^(.{16,}?)\1+$/, "$1");
     if (!value && optional) return;
     if (!value) continue;
     if (value.startsWith("op://")) {
       prompt.say("That's a 1Password reference, not the key itself. Copy the key's value.");
       continue;
     }
+    prompt.say(`Received ${value.length} characters.${value === typed ? "" : " It was pasted more than once, so I kept one copy."}`);
     try {
       return await storeKey(prompt, name, value);
     } catch (err) {
@@ -132,8 +135,8 @@ export async function runSetup(prompt: Prompt, options: { port?: number } = {}, 
       while (!client.isConnected() && !client.getListenError() && Date.now() < deadline) await new Promise((r) => setTimeout(r, 200));
     } else prompt.say("\n4. The extension is already paired.");
 
-    const checks = await checkStatus(client, false);
-    prompt.say("\n" + printChecks(checks));
+    prompt.say("\nChecking the connections.");
+    const checks = await checkStatus(client, false, prompt.say);
     prompt.say(`\n5. Connect your AI apps\n   Add the settings for each app you use. To see these again: projectionlab-companion apps\n\n${appSettings()}`);
     return checks.every((c) => c.state !== "problem");
   } finally {

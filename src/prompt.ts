@@ -19,7 +19,7 @@ export function terminalPrompt(): Prompt {
           done();
         },
       });
-      process.stderr.write(question);
+      if (hidden) process.stderr.write(question);
       const rl = createInterface({ input: process.stdin, output, terminal: true, historySize: 0 });
       let answered = false;
       rl.on("SIGINT", () => rl.close());
@@ -27,7 +27,8 @@ export function terminalPrompt(): Prompt {
         if (hidden || !answered) process.stderr.write("\n");
         if (!answered) reject(new Error("Stopped."));
       });
-      rl.question(hidden ? "" : " ", (answer) => {
+      // Readline redraws its line, so it must know the question or it erases it.
+      rl.question(hidden ? "" : `${question} `, (answer) => {
         answered = true;
         rl.close();
         resolve(answer.trim());

@@ -17,6 +17,8 @@ const MAX_CALLS_PER_MINUTE = 120;
 const CONNECT_WAIT_MS = 6_000;
 const REQUEST_TIMEOUT_MS = 60_000;
 const APPLY_TIMEOUT_MS = 180_000; // one call per account, then a full re-check
+const TAB_ANSWER_MS = 3_000;
+const TAB_WAKE_MS = 10_000;
 const PL_URL = "https://app.projectionlab.com/*";
 
 let ws = null;
@@ -91,6 +93,31 @@ async function findProjectionLabTab() {
   return tabs.find((t) => t.active) ?? tabs.sort((a, b) => (b.lastAccessed ?? 0) - (a.lastAccessed ?? 0))[0];
 }
 
+/** Whether the page runs scripts right now. A sleeping tab never answers and never fails. */
+function tabAnswers(tabId, ms, onError) {
+  return Promise.race([
+    chrome.scripting.executeScript({ target: { tabId }, world: "MAIN", func: () => true }).then(() => true, () => onError),
+    new Promise((r) => setTimeout(() => r(false), ms)),
+  ]);
+}
+
+/**
+ * Browsers put background tabs to sleep. Bring the tab forward in its window,
+ * which wakes it, before sending the real call: a call sent to a sleeping tab
+ * would wait there and run whenever the tab woke, long after we gave up on it.
+ */
+async function wakeTab(tab) {
+  // On an error, go ahead: the real call will report it.
+  if (!tab.discarded && (await tabAnswers(tab.id, TAB_ANSWER_MS, true))) return;
+  await chrome.tabs.update(tab.id, { active: true });
+  const deadline = Date.now() + TAB_WAKE_MS;
+  while (Date.now() < deadline) {
+    if (await tabAnswers(tab.id, deadline - Date.now(), false)) return;
+    await new Promise((r) => setTimeout(r, 250));
+  }
+  throw new Error("The ProjectionLab tab isn't responding. Click the tab, reload the page, then try again.");
+}
+
 async function runCommand(method, args) {
   const now = Date.now();
   callTimes = callTimes.filter((t) => now - t < 60_000);
@@ -107,6 +134,7 @@ async function runCommand(method, args) {
   if (!Array.isArray(args)) throw new Error("Bad request.");
 
   const tab = await findProjectionLabTab();
+  await wakeTab(tab);
   const [injection] = await chrome.scripting.executeScript({
     target: { tabId: tab.id },
     world: "MAIN",

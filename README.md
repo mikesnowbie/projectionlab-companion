@@ -42,7 +42,7 @@ Setup asks for your ProjectionLab key and, if you want balance syncing, a YNAB t
 
 Then open ProjectionLab in a tab and ask: "Check my ProjectionLab connection."
 
-If something isn't working, `projectionlab-companion status` checks each part and says what to fix.
+If something isn't working, `projectionlab-companion status` checks each part and says what to fix. If your browser has put the ProjectionLab tab to sleep, the extension brings it to the front of its window to wake it.
 
 | AI app | Status |
 | --- | --- |
