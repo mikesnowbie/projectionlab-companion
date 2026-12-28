@@ -2,6 +2,8 @@
 
 Surveyed 2026-12-10. Sources: npm search, GitHub repository and code search, the official MCP registry, the Chrome Web Store, Edge Add-ons, ProjectionLab's Plugin API docs, and ProjectionLab's terms. Smithery and Glama returned errors and were not checked.
 
+> This is the survey as written before 1.0.0, and it is why 1.0.0 looks the way it does. The entries for this project describe the version before that work. [What changed since](#update-2026-12-26-ynabs-official-mcp-server-and-ynabs-api-terms) is at the end.
+
 ## Short answer
 
 **Mostly a repeat.** One project, [Backroads4Me/projectionlab-mcp](https://github.com/Backroads4Me/projectionlab-mcp), uses the same architecture as this one (a stdio MCP server, a WebSocket on 127.0.0.1, and a Manifest V3 extension that calls the Plugin API inside the signed-in tab). It's further along on every axis that matters to a user: it's on npm and in the Chrome and Firefox stores, it's read-only by default, it previews and backs up writes, and it had been updated two days before this survey. It also holds the npm name `projectionlab-mcp`.

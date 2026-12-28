@@ -2,7 +2,7 @@
 
 Connect your AI apps to [ProjectionLab](https://projectionlab.com), on your own computer.
 
-Ask about your plan in the AI app you already use, and let it make changes when you approve them. This is a local [MCP](https://modelcontextprotocol.io) server and a small browser extension. It isn't tied to one AI company: any app that can start a local MCP server can use it, several at once, and so can your own scripts.
+Ask about your plan in the AI app you already use, and let it make changes if you turn that on. This is a local [MCP](https://modelcontextprotocol.io) server and a small browser extension. It isn't tied to one AI company: any app that can start a local MCP server can use it, several at once, and so can your own scripts.
 
 > "What does my Retire Early plan assume for inflation and returns?"
 > "Is my Roth conversion strategy bracket-based or income-based, and through what year?"
@@ -22,7 +22,7 @@ Independent project. Not affiliated with or endorsed by ProjectionLab or YNAB. S
 
 You need a ProjectionLab account with plugins turned on (Account Settings, then Plugins) and [Node.js](https://nodejs.org) 26 or newer.
 
-**1. Install the extension.** Companion for ProjectionLab is in review at Edge Add-ons, and the link will go here. Until then, or for Chrome, download the zip from the [latest release](https://github.com/mikesnowbie/projectionlab-companion/releases), unzip it, open the browser's extensions page, turn on Developer mode, and choose Load unpacked.
+**1. Install the extension.** An Edge Add-ons listing is planned. For now, in Edge or Chrome, download the zip from the [latest release](https://github.com/mikesnowbie/projectionlab-companion/releases), unzip it, open the browser's extensions page, turn on Developer mode, and choose Load unpacked.
 
 **2. Install the companion program and run setup.**
 
@@ -53,7 +53,7 @@ If something isn't working, `projectionlab-companion status` checks each part an
 | Other apps that start local (stdio) MCP servers | Should work; not tested yet |
 | Web-only AI apps | Not supported. They can't reach your computer, and this never opens itself to the internet. |
 
-Developed and tested on macOS. Windows and Linux support is new and has had no hands-on use yet, so please [report problems](https://github.com/mikesnowbie/projectionlab-companion/issues).
+Developed and tested on macOS. The automated tests also pass on Windows and Linux, but nobody has used it hands-on there yet, so please [report problems](https://github.com/mikesnowbie/projectionlab-companion/issues).
 
 ## Why this one
 
@@ -68,7 +68,7 @@ Several ProjectionLab MCP servers exist (see [docs/research/alternatives.md](doc
 ## Safety
 
 - **Read-only until you say otherwise.** Writes need "Allow edits" turned on in the extension popup. It's off by default, and the browser enforces it, not the server.
-- **Preview, then confirm.** Every write first returns a preview and a `confirm_id`. The assistant has to show you the preview and call again with that id. If ProjectionLab or YNAB changed in the meantime, the id no longer matches and nothing is written.
+- **Preview, then confirm.** Every write first returns a preview and a `confirm_id`. The assistant is told to show you the preview and wait for your OK before it calls again with that id. The server can require the preview, but it can't make an assistant show it to you, so keep your AI app's own approval prompts on. If ProjectionLab or YNAB changed in the meantime, the id no longer matches and nothing is written.
 - **Undo.** A snapshot is saved before every write. `rollback` restores balances or plans from any snapshot, after its own preview.
 - **No silent overwrites.** ProjectionLab's `restorePlans` replaces every plan, so plan edits refuse to run if any plan changed since the preview.
 - **Verified writes.** After writing, the server re-reads ProjectionLab and reports any value that didn't land as failed.
@@ -184,12 +184,13 @@ I built this with AI coding agents (Claude Code), directing the work and judging
 
 1. **Bridge first.** ProjectionLab's API lives only in the browser, so the first version was a Tampermonkey userscript relaying calls from a local server. A scoped Manifest V3 extension replaced it.
 2. **ProjectionLab 5.** When V5 changed the export format, the agent mapped old fields to new against a live account, and every account read back identical to the old format. All format knowledge then moved into one module (`src/normalize.ts`).
-3. **Research before publishing.** A survey of every ProjectionLab MCP server and extension ([docs/research/alternatives.md](docs/research/alternatives.md)) showed where others were ahead (write safety, store distribution) and where this tool was different (YNAB sync).
+3. **Research before publishing.** A survey of the ProjectionLab MCP servers and extensions I could find ([docs/research/alternatives.md](docs/research/alternatives.md)) showed where others were ahead (write safety, store distribution) and where this tool was different (YNAB sync).
 4. **Security review and hardening.** The review found that the extension trusted whatever answered on its port and would run any Plugin API method. Pairing, mutual proofs, an allowlist, the edit switch, previews, and snapshots followed, each with tests ([docs/security.md](docs/security.md)).
 5. **Taking the AI out of the middle.** Account mapping first worked only through the assistant. Matching accounts is a dropdown job, not a conversation, so the mapping page and popup sync replaced that as the main path, reusing the assistant's write code.
 6. **Any AI app, one install.** Each AI app used to start its own server, and only one could hold the connection. One shared background service now serves every app, script, and the popup, and a setup command replaced building from source.
+7. **A live test.** Using it on real accounts turned up what the tests had missed: setup questions that vanished from the screen, a key saved twice after a double paste, and a silent wait when the browser had put the tab to sleep. Each fix came with a test.
 
-Each stage was planned before it was built ([docs/plans/](docs/plans/)). The tests use synthetic data only. `npm run demo` shows the popup and mapping page on invented data, with no accounts connected.
+The work toward 1.0 was planned before it was built ([docs/plans/](docs/plans/)). The tests use synthetic data only. `npm run demo` shows the popup and mapping page on invented data, with no accounts connected.
 
 ## Notices
 

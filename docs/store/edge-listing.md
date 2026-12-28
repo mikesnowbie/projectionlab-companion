@@ -19,7 +19,7 @@ Text and answers for Partner Center. Images are in `assets/`.
 > Once set up, you can:
 >
 > - Ask about your plan in an AI app that supports local MCP servers: assumptions, milestones, expenses, taxes, and accounts.
-> - Let the app make a change after you see a preview. Changes are off until you turn on "Allow edits".
+> - Let the app make changes. They are off until you turn on "Allow edits", and each one is previewed and backed up first.
 > - If you use YNAB, match your accounts once and bring your ProjectionLab balances up to date from the popup. No AI is involved in this part.
 >
 > Your data:

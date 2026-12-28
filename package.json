@@ -38,7 +38,6 @@
     "tsx": "^4.23.16",
     "typescript": "^7.1.2"
   },
-  "private": true,
   "license": "GPL-3.0-only",
   "repository": {
     "type": "git",

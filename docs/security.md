@@ -68,6 +68,7 @@ The popup shows balances on screen, as ProjectionLab itself does.
 
 ## Accepted risks
 
+- **An assistant could apply a change without showing you the preview.** The server requires the preview step and tells the assistant to wait for your OK, but it can't see your conversation. "Allow edits", the AI app's own approval prompts, and `rollback` are the limits.
 - **Same-user malware** can read the pairing code and the keychain entries. Out of scope: it can already read the user's files and browser profile.
 - **The API key enters the ProjectionLab page** on each call, because the Plugin API requires it there. ProjectionLab's own page already has the key.
 - **The CLI applies writes without a preview** (`requireConfirm: false`), because its caller is a person or their own script with its own confirmation step. The extension's "Allow edits" switch still applies.
