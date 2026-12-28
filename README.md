@@ -46,7 +46,9 @@ If something isn't working, `projectionlab-companion status` checks each part an
 
 | AI app | Status |
 | --- | --- |
+| Claude Desktop | Tested |
 | Claude Code | Tested |
+| ChatGPT desktop | Tested, in local tasks |
 | Codex CLI | Tested |
 | Other apps that start local (stdio) MCP servers | Should work; not tested yet |
 | Web-only AI apps | Not supported. They can't reach your computer, and this never opens itself to the internet. |

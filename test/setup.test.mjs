@@ -83,6 +83,7 @@ test("second run with the extension paired: everything is OK, on a new port", as
   assert.notEqual(next, port);
   assert.match(p.text(), /accepts the key/);
   assert.match(p.text(), /\[mcp_servers\.projectionlab\]/);
+  assert.match(p.text(), /ChatGPT desktop:[^]*Argument 2: mcp/);
 });
 
 test("a key pasted more than once is saved once", async () => {
