@@ -118,10 +118,15 @@ test("two AI apps and a script share one connection at the same time", async () 
 
 test("many clients starting at once end up with one service", async () => {
   await stopService();
-  const clients = Array.from({ length: 5 }, () => client());
+  const started = [];
+  const start = () => started.push(spawn(process.execPath, [dist("service-main.js")], { env, stdio: "ignore", detached: true }));
+  const clients = Array.from({ length: 5 }, () => client({ start }));
   await Promise.all(clients.map((c) => c.link()));
   await Promise.all(clients.map((c) => until(() => c.isConnected())));
   await assert.rejects(new Service().start(), AlreadyRunning);
+  // The others leave by themselves. One still deciding would take over when a later test stops the winner.
+  await until(() => started.filter((p) => p.exitCode === null).length === 1, 15_000, "the extra services to exit");
+  started.forEach((p) => p.unref());
 });
 
 test("writes take turns, and one app's change is never interleaved with another's", async () => {
