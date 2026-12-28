@@ -68,7 +68,7 @@ function secretName(value: string | undefined): SecretName {
 }
 
 async function main() {
-  if (Number(process.versions.node.split(".")[0]) < 20) fail(`This needs Node.js 20 or newer. You have ${process.versions.node}.`);
+  if (Number(process.versions.node.split(".")[0]) < 26) fail(`This needs Node.js 26 or newer. You have ${process.versions.node}.`);
   if (command === "mcp" && process.stdin.isTTY) {
     console.error("AI apps start this themselves, so there is nothing to do here. Press Ctrl+C to leave.\nTo connect an AI app, run: projectionlab-companion apps\n");
   }

@@ -20,7 +20,7 @@ Independent project. Not affiliated with or endorsed by ProjectionLab or YNAB. S
 
 ## Setup
 
-You need a ProjectionLab account with plugins turned on (Account Settings, then Plugins) and [Node.js](https://nodejs.org) 20 or newer.
+You need a ProjectionLab account with plugins turned on (Account Settings, then Plugins) and [Node.js](https://nodejs.org) 26 or newer.
 
 **1. Install the extension.** Companion for ProjectionLab is in review at Edge Add-ons, and the link will go here. Until then, or for Chrome, download the zip from the [latest release](https://github.com/mikesnowbie/projectionlab-companion/releases), unzip it, open the browser's extensions page, turn on Developer mode, and choose Load unpacked.
 

@@ -12,7 +12,7 @@
     "LICENSE"
   ],
   "engines": {
-    "node": ">=20"
+    "node": ">=26"
   },
   "scripts": {
     "build": "node node_modules/typescript/bin/tsc",
@@ -26,17 +26,17 @@
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.12.0",
-    "dotenv": "^16.4.7",
+    "dotenv": "^18.0.10",
     "winston": "^3.17.0",
     "winston-daily-rotate-file": "^5.0.0",
     "ws": "^8.18.1",
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@types/node": "^22.15.3",
-    "@types/ws": "^8.5.14",
-    "tsx": "^4.19.3",
-    "typescript": "^5.8.3"
+    "@types/node": "^26.6.12",
+    "@types/ws": "^8.18.2",
+    "tsx": "^4.23.16",
+    "typescript": "^7.1.2"
   },
   "private": true,
   "license": "GPL-3.0-only",

@@ -61,7 +61,7 @@ Text and answers for Partner Center. Images are in `assets/`.
 > 3. Click "Map accounts" to see the mapping page.
 > 4. Click "Leave sample mode" to return.
 >
-> To test the connection to the companion program (Node.js 20 or newer required; no ProjectionLab account needed for this part):
+> To test the connection to the companion program (Node.js 26 or newer required; no ProjectionLab account needed for this part):
 >
 > 1. Run `npm install -g projectionlab-companion`.
 > 2. Run `projectionlab-companion pairing-code` and copy the code.
