@@ -22,7 +22,7 @@ Independent project. Not affiliated with or endorsed by ProjectionLab or YNAB. S
 
 You need a ProjectionLab account with plugins turned on (Account Settings, then Plugins) and [Node.js](https://nodejs.org) 26 or newer.
 
-**1. Install the extension.** An Edge Add-ons listing is planned. For now, in Edge or Chrome, download the zip from the [latest release](https://github.com/mikesnowbie/projectionlab-companion/releases), unzip it, open the browser's extensions page, turn on Developer mode, and choose Load unpacked.
+**1. Install the extension.** In Microsoft Edge, get [Companion for ProjectionLab](https://microsoftedge.microsoft.com/addons/detail/companion-for-projectionl/jpnngemacbibcickehgllhghhfgnlbdg) from Edge Add-ons. In Chrome, download the extension's zip from the [latest release](https://github.com/mikesnowbie/projectionlab-companion/releases), unzip it, open the browser's extensions page, turn on Developer mode, and choose Load unpacked.
 
 **2. Install the companion program and run setup.**
 
@@ -167,6 +167,8 @@ The popup works on its own, so it needs its key in the credential store. Run `op
 To use another port, run `projectionlab-companion setup --port <number>` and enter the same number in the popup. `projectionlab-companion uninstall` removes everything setup created.
 
 ## Working on it
+
+If you also have the npm version installed, remove it from your AI apps before adding a copy you built, and turn off one of the two extensions. All copies share one background service, and the highest version takes it over.
 
 ```bash
 npm install

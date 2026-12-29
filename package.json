@@ -1,6 +1,6 @@
 {
   "name": "projectionlab-companion",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Connect any AI app to ProjectionLab: a local MCP server that reads and safely edits your plan through a browser extension, with optional YNAB balance sync",
   "type": "module",
   "bin": {

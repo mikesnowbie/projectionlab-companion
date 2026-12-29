@@ -85,14 +85,26 @@ export function loginItemInstalled(): boolean {
   return false;
 }
 
+/** Longer than the 10 seconds the service gives its work to finish. */
+const REPLACE_WAIT_MS = 15_000;
+
+/** launchd refuses the new copy until the old one has exited, and `bootout` doesn't wait for that. */
+export function retry(attempt: () => boolean, waitMs: number): boolean {
+  const deadline = Date.now() + waitMs;
+  while (!attempt()) {
+    if (Date.now() >= deadline) return false;
+    Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 200);
+  }
+  return true;
+}
+
 /** Returns false if this system can't do it. The service still starts whenever an app needs it. */
-export function installLoginItem(): boolean {
-  const command = [stableNode(), distFile("service-main.js")];
+export function installLoginItem(command = [stableNode(), distFile("service-main.js")]): boolean {
   if (process.platform === "darwin") {
     mkdirSync(path.dirname(plistPath()), { recursive: true });
     writeFileSync(plistPath(), launchAgent(instanceName(), command));
-    run("launchctl", ["bootout", `${domain()}/${instanceName()}`]);
-    return run("launchctl", ["bootstrap", domain(), plistPath()]);
+    const replacing = run("launchctl", ["bootout", `${domain()}/${instanceName()}`]);
+    return retry(() => run("launchctl", ["bootstrap", domain(), plistPath()]), replacing ? REPLACE_WAIT_MS : 0);
   }
   if (process.platform === "linux") {
     mkdirSync(path.dirname(unitPath()), { recursive: true });

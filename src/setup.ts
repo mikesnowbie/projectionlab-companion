@@ -10,6 +10,7 @@ import { resolveSecret, SECRETS, type SecretName } from "./secrets.js";
 import { ServiceClient } from "./service-client.js";
 import { bridgePort, DEFAULT_PORT, saveBridgePort } from "./settings.js";
 import { checkStatus } from "./status.js";
+import { EXTENSION_URL } from "./version.js";
 
 export interface SetupDeps {
   installLoginItem?: () => boolean;
@@ -99,7 +100,7 @@ async function keyStep(prompt: Prompt, name: SecretName, optional: boolean) {
 }
 
 export async function runSetup(prompt: Prompt, options: { port?: number } = {}, deps: SetupDeps = {}): Promise<boolean> {
-  prompt.say("Companion for ProjectionLab setup\n\nInstall the browser extension first, if you haven't.\n");
+  prompt.say(`Companion for ProjectionLab setup\n\nInstall the browser extension first, if you haven't.\nEdge: ${EXTENSION_URL}\nChrome: https://mikesnowbie.github.io/projectionlab-companion/setup\n`);
 
   prompt.say("1. ProjectionLab key\n   In ProjectionLab: Account Settings > Plugins. Turn plugins on and copy the key.");
   await keyStep(prompt, "projectionlab", false);

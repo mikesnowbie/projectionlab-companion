@@ -1,5 +1,7 @@
 # Edge Add-ons listing
 
+Live at [Companion for ProjectionLab](https://microsoftedge.microsoft.com/addons/detail/companion-for-projectionl/jpnngemacbibcickehgllhghhfgnlbdg).
+
 Text and answers for Partner Center. Images are in `assets/`.
 
 ## Properties

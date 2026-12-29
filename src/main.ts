@@ -134,6 +134,7 @@ async function main() {
     case "help":
     case "--help":
     case "-h":
+    case "-help":
       return console.log(HELP);
     default:
       fail(`Unknown command "${command}".\n\n${HELP}`);

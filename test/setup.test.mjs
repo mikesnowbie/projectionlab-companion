@@ -18,7 +18,7 @@ delete process.env.YNAB_ACCESS_TOKEN;
 const { askForKey, runSetup, forgetKey } = await import("../dist/setup.js");
 const { resolveSecret } = await import("../dist/secrets.js");
 const { writeKeychain } = await import("../dist/keychain.js");
-const { installLoginItem, launchAgent, loginItemInstalled, removeLoginItem, systemdUnit, windowsRunValue, stableNode } = await import("../dist/login-item.js");
+const { installLoginItem, launchAgent, loginItemInstalled, removeLoginItem, retry, systemdUnit, windowsRunValue, stableNode } = await import("../dist/login-item.js");
 const { ServiceClient } = await import("../dist/service-client.js");
 const { bridgePort } = await import("../dist/settings.js");
 const main = (args, extra = {}) =>
@@ -63,6 +63,7 @@ test("first run without the extension: stores the key, shows the code, says what
     const sealed = readFileSync(join(home, "keys", "projectionlab-api-key.dpapi"), "utf8");
     assert.ok(!Buffer.from(sealed, "base64").includes(API_KEY), "the key must be encrypted on disk");
   }
+  assert.match(p.text(), /microsoftedge\.microsoft\.com\/addons\/detail\//);
   assert.match(p.text(), /1Password reference/);
   assert.match(p.text(), /doesn't look like a key/);
   assert.ok(p.text().includes(PAIRING));
@@ -117,7 +118,7 @@ test("the command line explains mistakes", async () => {
   await assert.rejects(main(["setup"]), (e) => /in a terminal/.test(e.stderr));
   await assert.rejects(main(["setup", "--port", "80"]), (e) => /1024/.test(e.stderr));
   await assert.rejects(main(["key", "remove", "other"]), (e) => /Say which key/.test(e.stderr));
-  assert.match((await main(["help"])).stdout, /setup/);
+  for (const help of ["help", "--help", "-help", "-h"]) assert.match((await main([help])).stdout, /setup/);
 });
 
 test("a value that could break out of a credential tool's input is refused", () => {
@@ -143,6 +144,39 @@ test("settings use a Node path that survives upgrades", { skip: process.platform
   symlinkSync(process.execPath, join(bin, "node"));
   assert.equal(stableNode(["relative", "/nowhere", bin].join(delimiter)), join(bin, "node"));
   assert.equal(stableNode("/nowhere"), process.execPath);
+});
+
+test("starting the new login item is retried until the old one is gone, but not forever", () => {
+  let tries = 0;
+  assert.equal(retry(() => ++tries === 3, 5_000), true);
+  assert.equal(tries, 3);
+  assert.equal(retry(() => false, 300), false);
+  tries = 0;
+  assert.equal(retry(() => ++tries > 1, 0), false, "with nothing to replace, one try is enough");
+});
+
+test("macOS: setting up again replaces a login item that is slow to exit", { skip: process.platform !== "darwin" }, async () => {
+  // A stand-in program: launchd doesn't pass on this test's config folder, so the
+  // real service would use the real one. The label is this test's own.
+  const started = join(home, "started");
+  const script = join(home, "slow-exit.cjs");
+  writeFileSync(
+    script,
+    `process.on("SIGTERM", () => setTimeout(() => process.exit(0), 700));
+     setInterval(() => {}, 1000);
+     require("fs").appendFileSync(${JSON.stringify(started)}, "x");`
+  );
+  const starts = () => (existsSync(started) ? readFileSync(started, "utf8").length : 0);
+  assert.equal(loginItemInstalled(), false);
+  try {
+    assert.equal(installLoginItem([process.execPath, script]), true);
+    await until(() => starts() === 1, 10_000, "the first copy to run");
+    assert.equal(installLoginItem([process.execPath, script]), true);
+    await until(() => starts() === 2, 10_000, "the second copy to run");
+  } finally {
+    removeLoginItem();
+  }
+  assert.equal(loginItemInstalled(), false);
 });
 
 test("Windows: the login command runs, even with spaces and quotes in the path", { skip: process.platform !== "win32" }, async () => {
