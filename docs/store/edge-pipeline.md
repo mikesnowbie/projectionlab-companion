@@ -4,7 +4,7 @@ How a new version gets from a GitHub release to the Edge store. The listing's te
 
 ## Status
 
-Version 1.0.1, submitted by hand on 2026-12-28, is [live in the store](https://microsoftedge.microsoft.com/addons/detail/companion-for-projectionl/jpnngemacbibcickehgllhghhfgnlbdg). The workflow below has never run.
+Version 1.0.1, submitted by hand on 2026-12-28, is [live in the store](https://microsoftedge.microsoft.com/addons/detail/companion-for-projectionl/jpnngemacbibcickehgllhghhfgnlbdg). Version 1.0.2, the first sent by the workflow below, was submitted for review on 2026-12-29.
 
 ## One-time setup
 
