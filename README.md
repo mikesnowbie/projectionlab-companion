@@ -168,8 +168,6 @@ To use another port, run `projectionlab-companion setup --port <number>` and ent
 
 ## Working on it
 
-If you also have the npm version installed, remove it from your AI apps before adding a copy you built, and turn off one of the two extensions. All copies share one background service, and the highest version takes it over.
-
 ```bash
 npm install
 ```
@@ -177,6 +175,22 @@ npm install
 ```bash
 npm test
 ```
+
+To use a copy you built while the npm version stays installed, run it only through `npm run dev:companion`. It gets its own settings folder, port (31742), pairing code, saved keys, and background service, and it never starts at login. Started any other way, a build shares the installed copy's service, and the higher version takes it over.
+
+```bash
+npm run dev:companion -- build
+```
+
+```bash
+npm run dev:companion -- key set projectionlab
+```
+
+```bash
+npm run dev:companion -- pairing-code
+```
+
+Load the `extension/` folder unpacked in a separate browser profile, paste the code, and set its Port to 31742. To add the copy to Claude Code for this folder only, run `claude mcp add projectionlab-dev -- node "$PWD/scripts/dev.mjs" mcp`. Run `build` again after changing the code, then restart Claude Code. Both copies reach the same ProjectionLab account if you sign in to it in both profiles, so leave edits off in the development extension unless you are testing them.
 
 `npm run demo` shows the extension's screens on invented data. `npm run package` builds the extension zip and the npm package. The website and privacy policy are in [site/](site/).
 

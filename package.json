@@ -20,6 +20,7 @@
     "start:op": "op run --env-file=.env -- node dist/index.js",
     "dev": "tsx src/index.ts",
     "demo": "node node_modules/typescript/bin/tsc && node demo/serve.mjs",
+    "dev:companion": "node scripts/dev.mjs",
     "test": "node node_modules/typescript/bin/tsc && node --test",
     "prepack": "npm run build",
     "package": "node scripts/package.mjs"
